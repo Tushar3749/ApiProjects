@@ -39,6 +39,9 @@ def get_customer_info():
             MAX(CreationDate) AS LastOrderDate
         FROM dbo.GBMaster
         WHERE CustomerPhoneNumber = ?
+        and g.Status NOT LIKE '%Cancel%'
+        AND g.Status NOT LIKE '%Issue%'
+        AND g.Status NOT LIKE '%Flag%'
         GROUP BY CustomerPhoneNumber
     '''
 
@@ -72,9 +75,12 @@ def get_top_products():
                         mimetype='application/json')
 
     query = '''
-        SELECT ProductName, COUNT(*) AS OrderCount
+        SELECT ProductName, COUNT(distinct iNVOICE) AS OrderCount
         FROM dbo.GBMaster
         WHERE CustomerPhoneNumber = ?
+        and g.Status NOT LIKE '%Cancel%'
+        AND g.Status NOT LIKE '%Issue%'
+        AND g.Status NOT LIKE '%Flag%'
         GROUP BY ProductName
         ORDER BY OrderCount DESC
     '''
@@ -102,6 +108,9 @@ def get_order_info():
         SELECT Invoice AS OrderID, CreationDate AS OrderDate, ProductName, SUM(ProductQty) AS ProductQty
         FROM dbo.GBMaster
         WHERE CustomerPhoneNumber = ?
+        and g.Status NOT LIKE '%Cancel%'
+        AND g.Status NOT LIKE '%Issue%'
+        AND g.Status NOT LIKE '%Flag%'
         GROUP BY Invoice, CreationDate, ProductName
         ORDER BY CreationDate DESC, Invoice
     '''
